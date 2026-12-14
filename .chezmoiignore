@@ -23,5 +23,6 @@ README.md
 .glzr/
 vimfiles/
 AppData/Roaming/
+AppData/Local/Superlogical/
 Documents/
 {{ end }}
