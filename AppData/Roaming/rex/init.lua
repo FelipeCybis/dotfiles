@@ -23,6 +23,27 @@ local function vim_edges(ctx)
   return ((proc and proc.foreground or {}).name or ''):match('^n?vim') and '' or false
 end
 
+-- Leader key, with the same letters as the wezterm config
+-- (dot_config/wezterm/config/bindings.lua). Press Ctrl+Space, release it, then
+-- press the key. Esc cancels. Rex has no time limit between the two keys.
+for key, action in pairs({
+  v = { 'pane.split', { direction = 'down' } }, -- wezterm SplitVertical: new pane below
+  s = { 'pane.split', { direction = 'right' } }, -- wezterm SplitHorizontal: new pane on the right
+  q = { 'pane.close' },
+  [','] = { 'client.tab.rename' },
+  f = { 'client.tab.switch' }, -- wezterm: tab navigator
+  space = { 'session.switch' }, -- wezterm: workspace list. A Rex session is the nearest thing.
+  w = { 'session.rename' }, -- wezterm: rename workspace
+}) do
+  rex.bind('ctrl+space>' .. key, action[1], action[2])
+end
+
+-- The app splits the pane on Ctrl+D by default. Without that binding the key
+-- goes to the program, for example Neovim (half a page down).
+-- `rex keymap` warns that nothing is bound to the key, because it does not
+-- load the app's default bindings. The warning is harmless.
+rex.unbind('ctrl+d')
+
 -- Left and right change tab when there is no pane that way. The app keeps the
 -- shown tab on its own side, so this must be an action of the app. A call
 -- such as rex.session.focus_next_window does not change the tab on screen.
