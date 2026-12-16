@@ -31,18 +31,25 @@ for key, action in pairs({
   s = { 'pane.split', { direction = 'right' } }, -- wezterm SplitHorizontal: new pane on the right
   q = { 'pane.close' },
   [','] = { 'client.tab.rename' },
-  f = { 'client.tab.switch' }, -- wezterm: tab navigator
+  f = { 'pane.go_to' }, -- wezterm: tab navigator. The app default is Ctrl+P, freed below.
   space = { 'session.switch' }, -- wezterm: workspace list. A Rex session is the nearest thing.
   w = { 'session.rename' }, -- wezterm: rename workspace
+  ['/'] = { 'client.find.open' }, -- the app default is Ctrl+F, which zooms below
 }) do
   rex.bind('ctrl+space>' .. key, action[1], action[2])
 end
 
--- The app splits the pane on Ctrl+D by default. Without that binding the key
--- goes to the program, for example Neovim (half a page down).
--- `rex keymap` warns that nothing is bound to the key, because it does not
+-- Ctrl+F zooms the pane, like in wezterm, and no longer opens find, which is
+-- the app default for the key. Ctrl+Shift+Enter still zooms too.
+rex.unbind('ctrl+f', 'client.find.open')
+rex.bind('ctrl+f', 'pane.zoom')
+
+-- App defaults that Neovim needs. Without a binding the key goes to the program.
+-- `rex keymap` warns that nothing is bound to these keys, because it does not
 -- load the app's default bindings. The warning is harmless.
-rex.unbind('ctrl+d')
+rex.unbind('ctrl+d') -- app: split pane. Neovim: half a page down.
+rex.unbind('ctrl+n') -- app: new window. Neovim: next completion.
+rex.unbind('ctrl+p') -- app: go to anything. Neovim: previous completion.
 
 -- Left and right change tab when there is no pane that way. The app keeps the
 -- shown tab on its own side, so this must be an action of the app. A call
